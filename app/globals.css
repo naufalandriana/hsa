@@ -1,0 +1,135 @@
+﻿@import "tailwindcss";
+
+@theme {
+  --color-m: #6E0B14;
+  --color-d: #2B0508;
+  --color-g: #C9A04A;
+  --color-iv: #FBF7EF;
+  --font-sans: var(--font-archivo), Arial, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+}
+
+.md_ {
+  flex: 1 1 0%;
+  min-width: 0;
+  cursor: pointer;
+}
+.md_.on {
+  flex: 4 1 0%;
+}
+@media (min-width: 768px) {
+  .md_.on {
+    flex: 2 1 0%;
+  }
+}
+@media (max-width: 767px) {
+  .md_:not(.on) p {
+    display: none;
+  }
+  .md_:not(.on) h3 {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+}
+
+dialog#dlg {
+  margin: auto;
+  padding: 0;
+  width: min(34rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  border-radius: 1.5rem;
+}
+dialog#dlg::backdrop {
+  background: rgba(43, 5, 8, 0.7);
+  backdrop-filter: blur(3px);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.cl {
+  @apply h-32 md:h-40 w-56 md:w-auto shrink-0 rounded-3xl flex items-center justify-center p-5 border border-d/10;
+}
+
+@media (max-width: 767px) {
+  .mq {
+    overflow: hidden;
+  }
+  .mq-t {
+    display: flex;
+    width: max-content;
+    animation: mq 18s linear infinite;
+  }
+  .mq-g {
+    display: flex;
+    gap: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+@keyframes mq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .mq {
+    overflow-x: auto;
+  }
+  .mq-t {
+    animation: none;
+  }
+  .mq-g[aria-hidden] {
+    display: none;
+  }
+}
+
+.h {
+  font-stretch: 112%;
+  @apply font-bold tracking-tight leading-[1.06];
+}
+.h2 {
+  @apply text-3xl md:text-5xl;
+}
+.wrap {
+  @apply max-w-6xl mx-auto px-5 md:px-8;
+}
+.btn {
+  @apply inline-block rounded-full font-bold px-7 py-3.5 transition hover:-translate-y-0.5 active:translate-y-0;
+}
+.in {
+  @apply w-full rounded-xl border border-d/20 bg-white px-4 py-3 text-d;
+}
+section[id] {
+  scroll-margin-top: 88px;
+}
+:focus-visible {
+  outline: 3px solid #C9A04A;
+  outline-offset: 3px;
+}
+.rv {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: 0.7s;
+}
+.rv.on {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .rv {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.st.lit .dot {
+  background: #c9a04a;
+  border-color: #fff;
+  box-shadow: 0 0 0 4px rgba(201, 160, 74, 0.35);
+}
