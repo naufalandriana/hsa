@@ -101,6 +101,9 @@ html:has(dialog[open]) {
 .in {
   @apply w-full rounded-xl border border-d/20 bg-white px-4 py-3 text-d;
 }
+html {
+  scroll-behavior: smooth;
+}
 section[id] {
   scroll-margin-top: 88px;
 }

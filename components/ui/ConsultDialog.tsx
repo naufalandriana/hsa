@@ -41,17 +41,43 @@ export function ConsultDialog() {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    const name = String(data.get("name") || "");
-    const company = String(data.get("company") || "");
-    const svc = String(data.get("service") || "");
-    const message = String(data.get("message") || "");
-    const subject = encodeURIComponent(`Konsultasi Logistik${svc ? ` - ${svc}` : ""}`);
-    const body = encodeURIComponent(
-      `Nama: ${name}\nPerusahaan: ${company}\nLayanan: ${svc || "-"}\n\nKebutuhan:\n${message}`,
-    );
-    window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
+    const name = String(data.get("name") || "").trim();
+    const company = String(data.get("company") || "").trim();
+    const phone = String(data.get("phone") || "").trim();
+    const svc = String(data.get("service") || "").trim();
+    const message = String(data.get("message") || "").trim();
+
+    const subject = svc
+      ? `Permintaan Konsultasi Layanan ${svc} - ${company || name}`
+      : `Permintaan Konsultasi Pengiriman - ${company || name}`;
+
+    const body = [
+      "Yth. Tim HESUKA Logistics,",
+      "",
+      `Perkenalkan, saya ${name}${company ? ` dari ${company}` : ""}.`,
+      `Saya menghubungi melalui website HESUKA Logistics untuk ${svc ? `berkonsultasi mengenai layanan ${svc}.` : "berkonsultasi mengenai kebutuhan pengiriman."}`,
+      "",
+      "Berikut detail informasi saya:",
+      `Nama             : ${name}`,
+      `Perusahaan       : ${company || "-"}`,
+      `No. Telepon      : ${phone || "-"}`,
+      `Layanan          : ${svc || "Konsultasi umum"}`,
+      "",
+      "Detail kebutuhan pengiriman:",
+      message,
+      "",
+      "Besar harapan saya dapat menerima informasi dan penawaran lebih lanjut. Terima kasih atas perhatian dan kerja samanya.",
+      "",
+      "Hormat saya,",
+      name,
+    ].join("\n");
+
+    const gmailUrl = `https://mail.google.com/mail/u/0/?fs=1&tf=cm&source=mailto&to=${encodeURIComponent(contact.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    window.open(gmailUrl, "_blank", "noopener,noreferrer");
     ref.current?.close();
     form.reset();
+    setService("");
   };
 
   return (
@@ -84,6 +110,10 @@ export function ConsultDialog() {
           <label className="grid gap-1.5 text-sm font-semibold">
             Perusahaan
             <input name="company" className="in font-normal" placeholder="Nama perusahaan" />
+          </label>
+          <label className="grid gap-1.5 text-sm font-semibold">
+            <span>No. Telepon <span className="font-normal text-d/50">(opsional)</span></span>
+            <input name="phone" type="tel" className="in font-normal" placeholder="08xxxxxxxxxx" />
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             Layanan

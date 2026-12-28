@@ -50,12 +50,23 @@ export function Header() {
         </a>
         <button
           id="mb"
-          className="lg:hidden min-h-11 rounded-full border border-m text-m px-4 py-2 font-semibold"
+          className="lg:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-m p-2.5 text-m"
           aria-expanded={open}
           aria-controls="nv"
+          aria-label={open ? "Tutup menu" : "Buka menu"}
           onClick={() => setOpen((v) => !v)}
         >
-          Menu
+          <span className="relative block h-4 w-5" aria-hidden="true">
+            <span
+              className={`absolute left-0 block h-0.5 w-5 rounded-full bg-current transition-all duration-300 ${open ? "top-[7px] rotate-45" : "top-0"}`}
+            />
+            <span
+              className={`absolute left-0 top-[7px] block h-0.5 w-5 rounded-full bg-current transition-all duration-300 ${open ? "scale-x-0 opacity-0" : "opacity-100"}`}
+            />
+            <span
+              className={`absolute left-0 block h-0.5 w-5 rounded-full bg-current transition-all duration-300 ${open ? "top-[7px] -rotate-45" : "top-[14px]"}`}
+            />
+          </span>
         </button>
         <nav
           id="nv"

@@ -1,5 +1,5 @@
 ﻿export const contact = {
-  email: "cs@namaperusahaan.com",
+  email: "cs@hesukalogistics.com",
   addressLines: [
     "Ruko Hollywood 2 A5A",
     "Jalan Arifin C Noor A5/A No.18",
