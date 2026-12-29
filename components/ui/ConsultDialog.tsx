@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SiGmail, SiWhatsapp } from "react-icons/si";
 import { contact } from "@/data/contact";
 import { services } from "@/data/services";
 import { useLang } from "@/components/LanguageProvider";
@@ -44,24 +45,26 @@ export function ConsultDialog() {
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
+    const via = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
     const data = new FormData(form);
-    const name = String(data.get("name") || "").trim();
-    const company = String(data.get("company") || "").trim();
-    const phone = String(data.get("phone") || "").trim();
-    const svc = String(data.get("service") || "").trim();
-    const message = String(data.get("message") || "").trim();
+    const get = (key: string) => String(data.get(key) || "").trim();
+    const name = get("name");
+    const company = get("company");
+    const phone = get("phone");
+    const svc = get("service");
+    const message = get("message");
+    const en = lang === "en";
 
-    const subject =
-      lang === "en"
-        ? (svc
-            ? `Consultation Request for ${svc} - ${company || name}`
-            : `Shipping Consultation Request - ${company || name}`)
-        : (svc
-            ? `Permintaan Konsultasi Layanan ${svc} - ${company || name}`
-            : `Permintaan Konsultasi Pengiriman - ${company || name}`);
+    const subject = en
+      ? svc
+        ? `Consultation Request for ${svc} - ${company || name}`
+        : `Shipping Consultation Request - ${company || name}`
+      : svc
+        ? `Permintaan Konsultasi Layanan ${svc} - ${company || name}`
+        : `Permintaan Konsultasi Pengiriman - ${company || name}`;
 
-    const body =
-      lang === "en"
+    const body = (
+      en
         ? [
             "Dear HESUKA Logistics Team,",
             "",
@@ -69,11 +72,10 @@ export function ConsultDialog() {
             `I'm reaching out through the HESUKA Logistics website to ${svc ? `consult about ${svc}.` : "consult about my shipping needs."}`,
             "",
             "My details:",
-            `Name             : ${name}`,
-            `Company          : ${company || "-"}`,
-            `Phone            : ${phone || "-"}`,
-            `Service          : ${svc || "General consultation"}`,
-            `WhatsApp (HSA)   : ${contact.phoneDisplay} (${contact.phoneNote})`,
+            `Name    : ${name}`,
+            `Company : ${company || "-"}`,
+            `Phone   : ${phone || "-"}`,
+            `Service : ${svc || "General consultation"}`,
             "",
             "Shipping needs / message:",
             message,
@@ -82,7 +84,7 @@ export function ConsultDialog() {
             "",
             "Best regards,",
             name,
-          ].join("\n")
+          ]
         : [
             "Yth. Tim HESUKA Logistics,",
             "",
@@ -90,24 +92,31 @@ export function ConsultDialog() {
             `Saya menghubungi melalui website HESUKA Logistics untuk ${svc ? `berkonsultasi mengenai layanan ${svc}.` : "berkonsultasi mengenai kebutuhan pengiriman."}`,
             "",
             "Berikut detail informasi saya:",
-            `Nama             : ${name}`,
-            `Perusahaan       : ${company || "-"}`,
-            `No. Telepon      : ${phone || "-"}`,
-            `Layanan          : ${svc || "Konsultasi umum"}`,
-            `WhatsApp (HSA)   : ${contact.phoneDisplay} (${contact.phoneNote})`,
+            `Nama        : ${name}`,
+            `Perusahaan  : ${company || "-"}`,
+            `No. Telepon : ${phone || "-"}`,
+            `Layanan     : ${svc || "Konsultasi umum"}`,
             "",
             "Detail kebutuhan pengiriman:",
             message,
             "",
-            "Besar harapan saya dapat menerima informasi dan penawaran lebih lanjut. Terima kasih atas perhatian dan kerja samanya.",
+            "Besar harapan saya dapat menerima informasi dan penawaran lebih lanjut. Terima kasih.",
             "",
             "Hormat saya,",
             name,
-          ].join("\n");
+          ]
+    ).join("\n");
 
-    const gmailUrl = `https://mail.google.com/mail/u/0/?fs=1&tf=cm&source=mailto&to=${encodeURIComponent(contact.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    let url: string;
+    if (via === "gmail") {
+      url = `https://mail.google.com/mail/u/0/?fs=1&tf=cm&source=mailto&to=${encodeURIComponent(contact.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    } else {
+      const wa = new URL(contact.whatsappUrl);
+      wa.searchParams.set("text", body);
+      url = wa.toString();
+    }
 
-    window.open(gmailUrl, "_blank", "noopener,noreferrer");
+    window.open(url, "_blank", "noopener,noreferrer");
     ref.current?.close();
     form.reset();
     setService("");
@@ -128,8 +137,7 @@ export function ConsultDialog() {
         servicePh: "Select a service (optional)",
         need: "Shipping needs",
         needPh: "Cargo type, origin, destination, schedule, or your question",
-        send: "Send via email",
-        cancel: "Cancel",
+        via: "Send via",
         close: "Close",
       }
     : {
@@ -146,20 +154,22 @@ export function ConsultDialog() {
         servicePh: "Pilih layanan (opsional)",
         need: "Kebutuhan pengiriman",
         needPh: "Jenis barang, asal, tujuan, jadwal, atau pertanyaan Anda",
-        send: "Kirim via email",
-        cancel: "Batal",
+        via: "Kirim lewat",
         close: "Tutup",
       };
 
   return (
-    <dialog id="dlg" ref={ref} aria-labelledby="dlg-title">
-      <div className="bg-iv text-d p-6 md:p-8">
+    <dialog
+      id="dlg"
+      ref={ref}
+      aria-labelledby="dlg-title"
+      style={{ borderRadius: 24, overflow: "hidden", padding: 0, border: 0, maxHeight: "90dvh", background: "transparent" }}
+    >
+      <div className="max-h-[90dvh] overflow-y-auto overscroll-contain bg-iv text-d p-6 md:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-m">PT. Helau Sukses Abadi</p>
-            <h2 id="dlg-title" className="h text-2xl md:text-3xl text-m mt-1">
-              {copy.title}
-            </h2>
+            <h2 id="dlg-title" className="h text-2xl md:text-3xl text-m mt-1">{copy.title}</h2>
           </div>
           <button
             type="button"
@@ -170,9 +180,7 @@ export function ConsultDialog() {
             <span aria-hidden="true" className="text-lg leading-none">&times;</span>
           </button>
         </div>
-        <p className="mt-3 text-sm leading-6 text-d/80">
-          {copy.intro}
-        </p>
+        <p className="mt-3 text-sm leading-6 text-d/80">{copy.intro}</p>
         <form className="mt-6 grid gap-4" onSubmit={onSubmit}>
           <label className="grid gap-1.5 text-sm font-semibold">
             {copy.name}
@@ -188,38 +196,30 @@ export function ConsultDialog() {
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             {copy.service}
-            <select
-              name="service"
-              className="in font-normal"
-              value={service}
-              onChange={(e) => setService(e.target.value)}
-            >
+            <select name="service" className="in font-normal" value={service} onChange={(e) => setService(e.target.value)}>
               <option value="">{copy.servicePh}</option>
               {serviceOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
+                <option key={name} value={name}>{name}</option>
               ))}
             </select>
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             {copy.need}
-            <textarea
-              name="message"
-              required
-              rows={4}
-              className="in font-normal resize-y"
-              placeholder={copy.needPh}
-            />
+            <textarea name="message" required rows={4} className="in font-normal resize-y" placeholder={copy.needPh} />
           </label>
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <button type="submit" className="btn bg-m text-white">
-              {copy.send}
-            </button>
-            <button type="button" className="btn border border-m text-m" onClick={() => ref.current?.close()}>
-              {copy.cancel}
-            </button>
-          </div>
+          <fieldset className="pt-2">
+            <legend className="text-sm font-semibold mb-2">{copy.via}</legend>
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
+              <button type="submit" value="whatsapp" className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition bg-m text-white hover:opacity-90">
+                <SiWhatsapp size={18} className="shrink-0" aria-hidden="true" />
+                <span>WhatsApp</span>
+              </button>
+              <button type="submit" value="gmail" className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition border border-m bg-white text-m hover:bg-m/5">
+                <SiGmail size={18} className="shrink-0" aria-hidden="true" />
+                <span>Gmail</span>
+              </button>
+            </div>
+          </fieldset>
         </form>
       </div>
     </dialog>

@@ -181,8 +181,8 @@ export function Hero() {
       <div className="absolute inset-0 bg-d/5" aria-hidden="true"></div>
       <div className="absolute inset-0 bg-gradient-to-r from-d/90 via-d/60 to-transparent" aria-hidden="true"></div>
       <div className="absolute inset-0 bg-gradient-to-t from-d via-d/80 to-transparent" aria-hidden="true"></div>
-      <div className="absolute right-0 top-0 h-56 w-56 md:h-80 md:w-80 opacity-40 [background-image:radial-gradient(#C9A04A_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:radial-gradient(at_top_right,black,transparent_70%)]" aria-hidden="true"></div>
-      <div className="absolute left-0 bottom-0 h-56 w-56 md:h-80 md:w-80 opacity-40 [background-image:radial-gradient(#C9A04A_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:radial-gradient(at_bottom_left,black,transparent_70%)]" aria-hidden="true"></div>
+      <div className="absolute right-0 top-0 h-56 w-56 md:h-80 md:w-80 opacity-70 [background-image:radial-gradient(#C9A04A_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:radial-gradient(at_top_right,black,transparent_70%)]" aria-hidden="true"></div>
+      <div className="absolute left-0 bottom-0 h-56 w-56 md:h-80 md:w-80 opacity-70 [background-image:radial-gradient(#C9A04A_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:radial-gradient(at_bottom_left,black,transparent_70%)]" aria-hidden="true"></div>
       <canvas key="routes-2d" id="c3" ref={canvasRef} className="absolute left-0 top-24 w-full h-[80%] pointer-events-none" aria-hidden="true"></canvas>
       <div className="relative wrap w-full pb-14 pt-32 [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
         <h1 className="h text-4xl sm:text-5xl md:text-7xl max-w-4xl">{t.hero.title}</h1>

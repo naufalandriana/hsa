@@ -1,7 +1,13 @@
 ﻿"use client";
 
+import { FiMail, FiMapPin } from "react-icons/fi";
+import { SiGmail, SiWhatsapp } from "react-icons/si";
 import { contact } from "@/data/contact";
 import { useLang } from "@/components/LanguageProvider";
+
+const row =
+  "flex items-center gap-4 rounded-2xl bg-white p-4 text-d border border-transparent transition duration-200 hover:-translate-y-0.5 hover:border-g/30 motion-reduce:hover:translate-y-0";
+const badge = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl";
 
 export function Contact() {
   const { t } = useLang();
@@ -9,62 +15,65 @@ export function Contact() {
   return (
     <section id="contact" className="wrap py-14 md:py-24">
       <div className="max-w-2xl">
+        <span className="block h-1 w-12 rounded-full bg-g mb-3" aria-hidden="true"></span>
         <h2 className="h h2 text-m">{t.contact.heading}</h2>
         <p className="mt-4">{t.contact.subtitle}</p>
       </div>
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
-        <div className="w-full min-w-0 lg:col-span-2 rounded-3xl overflow-hidden bg-white border border-d/10">
+
+      <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="relative overflow-hidden rounded-3xl bg-m text-white p-6 md:p-10">
+          <div className="pointer-events-none absolute right-0 top-0 h-56 w-56 opacity-40 [background-image:radial-gradient(#C9A04A_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:radial-gradient(at_top_right,black,transparent_70%)]" aria-hidden="true"></div>
+          <div className="relative">
+            <h3 className="h text-2xl md:text-3xl">{t.contact.consultTitle}</h3>
+            <p className="mt-4 leading-7 text-white/85 max-w-md">{t.contact.consultBody}</p>
+            <button type="button" data-konsul="" className="btn mt-6 !rounded-2xl bg-g text-d w-full">
+              {t.contact.consultButton}
+            </button>
+
+            <div className="mt-8 grid gap-3">
+              <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className={row}>
+                <span className={`${badge} bg-[#25D366] text-white`}>
+                  <SiWhatsapp size={22} aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">{t.contact.whatsappLabel}</span>
+                  <span className="block text-sm">
+                    {contact.phoneDisplay} <span className="text-xs text-d/60">({contact.phoneNote})</span>
+                  </span>
+                </span>
+              </a>
+              <a href={`mailto:${contact.email}`} className={row}>
+                <span className={`${badge} bg-[#EA4335]/10 text-[#EA4335]`}>
+                  <SiGmail size={22} aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">{t.contact.emailLabel}</span>
+                  <span className="block text-sm break-all">{contact.email}</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col overflow-hidden rounded-3xl border border-g/40 bg-white">
           <iframe
             title={t.contact.addressTitle}
-            className="w-full h-72 md:h-60 block"
-            width={600}
-            height={288}
-            style={{ width: "100%", minWidth: "100%", border: 0 }}
+            className="block w-full h-64 lg:h-auto lg:flex-1 lg:min-h-64 border-0"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen
             src={contact.mapEmbedUrl}
           />
           <div className="p-6">
-            <h3 className="h text-xl text-m">{t.contact.addressTitle}</h3>
+            <h3 className="h flex items-center gap-2 text-xl text-m">
+              <FiMapPin aria-hidden="true" /> {t.contact.addressTitle}
+            </h3>
             <address className="not-italic mt-2 text-sm leading-6">
-              {contact.addressLines.map((line, i) => (
-                <span key={line}>
-                  {line}
-                  {i < contact.addressLines.length - 1 && <br />}
-                </span>
+              {contact.addressLines.map((line) => (
+                <span key={line} className="block">{line}</span>
               ))}
             </address>
-            <div className="mt-5 space-y-3 text-sm">
-              <a
-                href={contact.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-3 rounded-2xl border border-g/30 bg-iv/60 px-4 py-3 hover:border-m/30 transition"
-              >
-                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-m/10 text-m font-bold text-[11px]">
-                  WA
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold text-d">{t.contact.whatsappLabel}</span>
-                  <span className="block text-d/80">{contact.phoneDisplay}</span>
-                  <span className="block text-xs text-d/55">{contact.phoneNote}</span>
-                </span>
-              </a>
-              <a
-                href={`mailto:${contact.email}`}
-                className="flex items-start gap-3 rounded-2xl border border-g/30 bg-iv/60 px-4 py-3 hover:border-m/30 transition"
-              >
-                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-m/10 text-m font-bold text-[11px]">
-                  @
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold text-d">{t.contact.emailLabel}</span>
-                  <span className="block text-d/80 break-all">{contact.email}</span>
-                </span>
-              </a>
-            </div>
             <a
-              className="btn mt-5 w-full text-center border border-m text-m"
+              className="btn mt-5 !rounded-2xl w-full text-center border border-m text-m"
               target="_blank"
               rel="noopener noreferrer"
               href={contact.mapLink}
@@ -72,28 +81,6 @@ export function Contact() {
               {t.contact.mapButton}
             </a>
           </div>
-        </div>
-        <div className="lg:col-span-3 rounded-3xl bg-m text-white p-6 md:p-10">
-          <h3 className="h text-2xl md:text-3xl">{t.contact.consultTitle}</h3>
-          <p className="mt-4 leading-7 text-white/85 max-w-md">
-            {t.contact.consultBody}
-          </p>
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <a
-              href={contact.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn bg-white text-m w-full sm:w-auto"
-            >
-              WhatsApp
-            </a>
-            <button type="button" data-konsul="" className="btn bg-g text-d w-full sm:w-auto">
-              {t.contact.consultButton}
-            </button>
-          </div>
-          <p className="mt-4 text-sm text-white/70">
-            {contact.phoneDisplay} <span className="text-white/50">({contact.phoneNote})</span>
-          </p>
         </div>
       </div>
     </section>

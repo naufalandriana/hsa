@@ -16,8 +16,8 @@ export function Footer() {
 
   return (
     <footer className="bg-d text-white mt-2">
-      <div className="wrap py-12 md:py-16 grid gap-10 md:grid-cols-3 items-start">
-        <div>
+      <div className="wrap py-10 md:py-16 grid grid-cols-[2fr_3fr] md:grid-cols-3 gap-x-5 gap-y-8 md:gap-10 items-start">
+        <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-3">
             <Image src="/images/logo.png" alt="Logo HSA" width={552} height={567} className="h-12 w-auto shrink-0" />
             <div>
@@ -29,7 +29,31 @@ export function Footer() {
             {t.footer.description}
           </p>
         </div>
-        <div>
+        
+        <div className="min-w-0">
+          <p className="h text-sm uppercase tracking-[0.2em] text-g">{t.footer.contactTitle}</p>
+          <address className="not-italic mt-4 text-xs md:text-sm leading-5 md:leading-6 text-white/80">
+            {contact.addressLines.map((line) => (
+              <span key={line} className="block">{line}</span>
+            ))}
+          </address>
+          <div className="mt-4 space-y-2 text-xs md:text-sm">
+            <a
+              href={contact.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-wrap items-center gap-x-2 text-white/85 hover:text-g transition"
+            >
+              <span className="text-g font-semibold">WA</span>
+              <span className="whitespace-nowrap">{contact.phoneDisplay}</span>
+              <span className="text-white/50 text-xs">({contact.phoneNote})</span>
+            </a>
+            <a href={`mailto:${contact.email}`} className="block break-all text-g hover:underline">
+              {contact.email}
+            </a>
+          </div>
+        </div>
+        <div className="min-w-0">
           <p className="h text-sm uppercase tracking-[0.2em] text-g">{t.footer.navTitle}</p>
           <nav className="mt-4 grid gap-2 text-sm">
             {links.map((l) => (
@@ -38,32 +62,6 @@ export function Footer() {
               </a>
             ))}
           </nav>
-        </div>
-        <div>
-          <p className="h text-sm uppercase tracking-[0.2em] text-g">{t.footer.contactTitle}</p>
-          <address className="not-italic mt-4 text-sm leading-6 text-white/80">
-            {contact.addressLines.map((line, i) => (
-              <span key={line}>
-                {line}
-                {i < contact.addressLines.length - 1 && <br />}
-              </span>
-            ))}
-          </address>
-          <div className="mt-4 space-y-2 text-sm">
-            <a
-              href={contact.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-white/85 hover:text-g transition"
-            >
-              <span className="text-g font-semibold">WA</span>
-              <span>{contact.phoneDisplay}</span>
-              <span className="text-white/50 text-xs">({contact.phoneNote})</span>
-            </a>
-            <a href={`mailto:${contact.email}`} className="block text-g hover:underline">
-              {contact.email}
-            </a>
-          </div>
         </div>
       </div>
       <div className="border-t border-white/10">
