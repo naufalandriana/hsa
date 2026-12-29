@@ -1,15 +1,19 @@
+"use client";
+
 import Image from "next/image";
 import { contact } from "@/data/contact";
 import { Year } from "@/components/ui/Year";
-
-const links = [
-  { href: "#about", label: "About Us" },
-  { href: "#services", label: "Services" },
-  { href: "#advantages", label: "Why Choose Us" },
-  { href: "#contact", label: "Contact" },
-];
+import { useLang } from "@/components/LanguageProvider";
 
 export function Footer() {
+  const { t } = useLang();
+  const links = [
+    { href: "#about", label: t.nav.about },
+    { href: "#services", label: t.nav.services },
+    { href: "#advantages", label: t.nav.advantages },
+    { href: "#contact", label: t.nav.contact },
+  ];
+
   return (
     <footer className="bg-d text-white mt-2">
       <div className="wrap py-12 md:py-16 grid gap-10 md:grid-cols-3 items-start">
@@ -18,15 +22,15 @@ export function Footer() {
             <Image src="/images/logo.png" alt="Logo HSA" width={552} height={567} className="h-12 w-auto shrink-0" />
             <div>
               <p className="h text-lg">Helau Sukses Abadi</p>
-              <p className="text-sm text-white/70">Your Industrial Logistics Partner</p>
+              <p className="text-sm text-white/70">{t.footer.tagline}</p>
             </div>
           </div>
           <p className="mt-4 text-sm leading-6 text-white/75 max-w-sm">
-            Solusi logistik terintegrasi untuk kebutuhan pengiriman, kepabeanan, pergudangan, dan distribusi industri.
+            {t.footer.description}
           </p>
         </div>
         <div>
-          <p className="h text-sm uppercase tracking-[0.2em] text-g">Navigasi</p>
+          <p className="h text-sm uppercase tracking-[0.2em] text-g">{t.footer.navTitle}</p>
           <nav className="mt-4 grid gap-2 text-sm">
             {links.map((l) => (
               <a key={l.href} href={l.href} className="text-white/80 hover:text-white transition">
@@ -36,7 +40,7 @@ export function Footer() {
           </nav>
         </div>
         <div>
-          <p className="h text-sm uppercase tracking-[0.2em] text-g">Kontak</p>
+          <p className="h text-sm uppercase tracking-[0.2em] text-g">{t.footer.contactTitle}</p>
           <address className="not-italic mt-4 text-sm leading-6 text-white/80">
             {contact.addressLines.map((line, i) => (
               <span key={line}>
@@ -45,15 +49,27 @@ export function Footer() {
               </span>
             ))}
           </address>
-          <a href={`mailto:${contact.email}`} className="mt-3 inline-block text-sm text-g hover:underline">
-            {contact.email}
-          </a>
+          <div className="mt-4 space-y-2 text-sm">
+            <a
+              href={contact.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-white/85 hover:text-g transition"
+            >
+              <span className="text-g font-semibold">WA</span>
+              <span>{contact.phoneDisplay}</span>
+              <span className="text-white/50 text-xs">({contact.phoneNote})</span>
+            </a>
+            <a href={`mailto:${contact.email}`} className="block text-g hover:underline">
+              {contact.email}
+            </a>
+          </div>
         </div>
       </div>
       <div className="border-t border-white/10">
         <div className="wrap py-5 flex flex-col sm:flex-row gap-2 justify-between text-xs text-white/60">
-          <p>© <Year /> PT. Helau Sukses Abadi. All rights reserved.</p>
-          <p className="font-serif italic text-white/50">Where the goodness comes</p>
+          <p>&copy; <Year /> PT. Helau Sukses Abadi. {t.footer.rights}</p>
+          <p className="font-serif italic text-white/50">{t.footer.bottomTagline}</p>
         </div>
       </div>
     </footer>

@@ -4,25 +4,40 @@ import { useEffect } from "react";
 
 export function RevealObserver() {
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>(".rv"));
-    if (els.length === 0) return;
+    const show = (el: HTMLElement) => el.classList.add("on");
+    const all = () => Array.from(document.querySelectorAll<HTMLElement>(".rv"));
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      els.forEach((el) => el.classList.add("on"));
+      all().forEach(show);
       return;
     }
+
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            (entry.target as HTMLElement).classList.add("on");
+            show(entry.target as HTMLElement);
             io.unobserve(entry.target);
           }
         });
       },
       { threshold: 0.15 },
     );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+
+    const observeAll = () => {
+      all().forEach((el) => {
+        if (!el.classList.contains("on")) io.observe(el);
+      });
+    };
+
+    observeAll();
+    const mo = new MutationObserver(() => observeAll());
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
   }, []);
 
   return null;
