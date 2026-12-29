@@ -217,7 +217,7 @@ export function Hero() {
 
       {/* peta + rute: satu kotak dengan rasio yang sama, jadi titiknya selalu pas */}
       <div
-        className="absolute top-16 md:top-20 left-1/2 -translate-x-1/2 w-[88%] md:w-[80%] max-w-5xl pointer-events-none"
+        className="absolute top-24 md:top-20 left-1/2 -translate-x-1/2 w-[88%] md:w-[80%] max-w-5xl pointer-events-none"
         style={{ aspectRatio: `${MW} / ${MH}` }}
         aria-hidden="true"
       >
