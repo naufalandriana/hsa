@@ -45,7 +45,7 @@ function LangSwitch({
 
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-full border border-g/40 bg-white/70 p-1"
+      className="inline-flex items-center gap-0.5 sm:gap-1 rounded-full border border-g/40 bg-white/70 p-0.5 sm:p-1 shrink-0"
       aria-label="Language"
     >
       {options.map(({ code, label, Flag }) => {
@@ -57,13 +57,13 @@ function LangSwitch({
             onClick={() => setLang(code)}
             aria-pressed={active}
             aria-label={code === "id" ? "Bahasa Indonesia" : "English"}
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-bold tracking-wide transition ${
+            className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-2.5 py-1.5 text-[10px] sm:text-[11px] font-bold tracking-wide transition ${
               active
                 ? "bg-m text-white shadow-sm"
                 : "text-d/70 hover:text-m hover:bg-m/5"
             }`}
           >
-            <Flag className="h-3.5 w-5 rounded-[2px] ring-1 ring-black/10 shrink-0" />
+            <Flag className="h-3 w-4 sm:h-3.5 sm:w-5 rounded-[2px] ring-1 ring-black/10 shrink-0" />
             <span>{label}</span>
           </button>
         );
@@ -104,30 +104,30 @@ export function Header() {
       id="hd"
       className={`fixed top-0 inset-x-0 lg:top-3 lg:inset-x-3 z-50 mx-auto lg:max-w-6xl lg:rounded-full transition bg-iv/95 backdrop-blur border-b lg:border border-g/30 ${scrolled ? "shadow-md" : ""}`}
     >
-      <div className="flex items-center justify-between min-h-16 py-2 px-4 md:px-6 gap-3">
-        <a href="#home" className="flex items-center gap-3 text-m shrink-0 min-w-0">
+      <div className="flex items-center justify-between min-h-16 py-2 px-4 md:px-6 gap-2 sm:gap-3">
+        <a href="#home" className="flex items-center gap-2 sm:gap-3 text-m min-w-0 flex-1">
           <Image
             src="/images/logo.png"
             alt="Logo HSA"
             width={552}
             height={567}
-            className="h-11 w-auto shrink-0"
+            className="h-10 sm:h-11 w-auto shrink-0 object-contain"
             priority
           />
-          <span className="min-w-0 max-[379px]:sr-only">
-            <span className="h block text-base md:text-lg leading-tight text-m">
+          <span className="min-w-0 hidden min-[420px]:block">
+            <span className="h block text-[15px] sm:text-base md:text-lg leading-tight text-m truncate">
               Helau Sukses Abadi
             </span>
-            <span className="block text-[10px] md:text-[11px] font-semibold tracking-[0.18em] uppercase text-d/60 leading-tight mt-0.5">
+            <span className="block text-[9px] sm:text-[10px] md:text-[11px] font-semibold tracking-[0.14em] sm:tracking-[0.18em] uppercase text-d/60 leading-tight mt-0.5 truncate">
               {t.nav.tagline}
             </span>
           </span>
         </a>
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden shrink-0">
           <LangSwitch lang={lang} setLang={setLang} />
           <button
             id="mb"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-m p-2.5 text-m"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-m p-2.5 text-m bg-iv"
             aria-expanded={open}
             aria-controls="nv"
             aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
