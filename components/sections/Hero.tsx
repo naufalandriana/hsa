@@ -175,13 +175,44 @@ export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+
+  // HP: titik Jakarta disejajarkan dengan baris pertama judul
+  useEffect(() => {
+    const section = heroRef.current, box = mapRef.current, title = titleRef.current;
+    if (!section || !box || !title) return;
+    const place = () => {
+      if (window.innerWidth >= 768) {
+        box.style.top = "";
+        return;
+      }
+      const titleTop = (textRef.current?.offsetTop ?? 0) + title.offsetTop;
+      const line = parseFloat(getComputedStyle(title).lineHeight) || 44;
+      box.style.top = `${titleTop + line / 2 - box.offsetHeight * jakarta[1]}px`;
+    };
+    const ro = new ResizeObserver(place);
+    ro.observe(section);
+    ro.observe(title);
+    place();
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const img = imgRef.current;
     const onScroll = () => {
-      if (!still && img && window.scrollY < window.innerHeight) {
-        img.style.transform = `translateY(${window.scrollY * 0.2}px) scale(1.05)`;
+      const y = window.scrollY;
+      if (still || y > window.innerHeight) return;
+      const mobile = window.innerWidth < 768;
+      // makin besar angkanya, makin "ketinggalan" lapisannya (kesan makin jauh)
+      if (img) img.style.transform = `translateY(${y * (mobile ? 0.3 : 0.4)}px) scale(1.05)`;
+      const map = mapRef.current, text = textRef.current;
+      if (map) map.style.transform = `translateY(${y * (mobile ? 0.15 : 0.25)}px)`;
+      if (text) {
+        text.style.transform = `translateY(${y * (mobile ? 0.06 : 0.12)}px)`;
+        text.style.opacity = String(Math.max(0, 1 - y / (window.innerHeight * (mobile ? 0.75 : 0.85))));
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -198,7 +229,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section id="home" ref={heroRef} className="relative min-h-[92svh] flex items-end overflow-hidden bg-d text-white">
+    <section id="home" ref={heroRef} className="relative min-h-[82svh] md:min-h-[100svh] flex items-start md:items-end overflow-hidden bg-d text-white">
       <Image
         ref={imgRef}
         id="hero"
@@ -217,7 +248,8 @@ export function Hero() {
 
       {/* peta + rute: satu kotak dengan rasio yang sama, jadi titiknya selalu pas */}
       <div
-        className="absolute top-24 md:top-20 left-1/2 -translate-x-1/2 w-[88%] md:w-[80%] max-w-5xl pointer-events-none"
+        ref={mapRef}
+        className="absolute top-44 md:top-20 left-1/2 -translate-x-1/2 w-[88%] md:w-[80%] max-w-5xl pointer-events-none"
         style={{ aspectRatio: `${MW} / ${MH}` }}
         aria-hidden="true"
       >
@@ -231,13 +263,13 @@ export function Hero() {
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       </div>
 
-      <div className="relative wrap w-full pb-14 pt-32 [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
-        <h1 className="h text-4xl sm:text-5xl md:text-7xl max-w-4xl">{t.hero.title}</h1>
+      <div ref={textRef} className="relative wrap w-full pb-10 pt-[29svh] md:pb-14 md:pt-32 [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
+        <h1 ref={titleRef} className="h text-4xl sm:text-5xl md:text-7xl max-w-4xl">{t.hero.title}</h1>
         <div className="mt-6 grid md:grid-cols-2 gap-6 items-end border-t border-g/60 pt-6">
           <p className="text-lg text-white max-w-lg">{t.hero.subtitle}</p>
-          <div className="flex flex-wrap gap-3 md:justify-end">
-            <a className="btn bg-g text-d" href="#contact">{t.hero.ctaPrimary}</a>
-            <a className="btn border border-white/60" href="#services">{t.hero.ctaSecondary}</a>
+          <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:justify-end">
+            <a className="btn bg-g text-d justify-center text-center max-md:!px-2 max-md:text-sm" href="#contact">{t.hero.ctaPrimary}</a>
+            <a className="btn border border-white/60 justify-center text-center max-md:!px-2 max-md:text-sm" href="#services">{t.hero.ctaSecondary}</a>
           </div>
         </div>
       </div>

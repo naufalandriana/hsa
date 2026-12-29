@@ -72,9 +72,18 @@ function LangSwitch({
   );
 }
 
+// top = transparan total, glass = udah mulai scroll, solid = udah nyampe about
+type Stage = "top" | "glass" | "solid";
+
+const stageClass: Record<Stage, string> = {
+  top: "bg-transparent border-transparent",
+  glass: "bg-white/10 backdrop-blur-md backdrop-saturate-150 border-white/20 shadow-lg shadow-black/10",
+  solid: "bg-iv/95 backdrop-blur border-g/30 shadow-md",
+};
+
 export function Header() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [stage, setStage] = useState<Stage>("top");
   const { lang, setLang, t } = useLang();
 
   const links = [
@@ -86,7 +95,12 @@ export function Header() {
   ];
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      const about = document.getElementById("about");
+      const reachedAbout = about ? about.getBoundingClientRect().top <= 100 : window.scrollY > 20;
+      if (reachedAbout) setStage("solid");
+      else setStage(window.scrollY > 10 ? "glass" : "top");
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
@@ -99,12 +113,15 @@ export function Header() {
     };
   }, []);
 
+  // menu HP kebuka juga bikin header berwarna
+  const solid = stage === "solid" || open;
+
   return (
     <header
       id="hd"
-      className={`fixed top-0 inset-x-0 lg:top-3 lg:inset-x-3 z-50 mx-auto lg:max-w-6xl lg:rounded-full transition bg-iv/95 backdrop-blur border-b lg:border border-g/30 ${scrolled ? "shadow-md" : ""}`}
+      className={`fixed top-2 inset-x-2 lg:top-3 lg:inset-x-3 z-50 mx-auto lg:max-w-6xl rounded-full transition duration-300 border ${stageClass[solid ? "solid" : stage]}`}
     >
-      <div className="flex items-center justify-between min-h-16 py-2 px-4 md:px-6 gap-2 sm:gap-3">
+      <div className="flex items-center justify-between min-h-16 py-2 px-3 md:px-6 gap-2 sm:gap-3">
         <a href="#home" className="flex items-center gap-2 sm:gap-3 text-m min-w-0 flex-1">
           <Image
             src="/images/logo.png"
@@ -114,11 +131,11 @@ export function Header() {
             className="h-10 sm:h-11 w-auto shrink-0 object-contain"
             priority
           />
-          <span className="min-w-0 hidden min-[420px]:block">
-            <span className="h block text-[15px] sm:text-base md:text-lg leading-tight text-m truncate">
+          <span className="min-w-0 block">
+            <span className={`h block text-[13px] min-[400px]:text-[15px] sm:text-base md:text-lg leading-tight transition-colors ${solid ? "text-m" : "text-white"}`}>
               Helau Sukses Abadi
             </span>
-            <span className="block text-[9px] sm:text-[10px] md:text-[11px] font-semibold tracking-[0.14em] sm:tracking-[0.18em] uppercase text-d/60 leading-tight mt-0.5 truncate">
+            <span className={`hidden min-[400px]:block text-[9px] sm:text-[10px] md:text-[11px] font-semibold tracking-[0.14em] sm:tracking-[0.18em] uppercase leading-tight mt-0.5 truncate transition-colors ${solid ? "text-d/60" : "text-white/75"}`}>
               {t.nav.tagline}
             </span>
           </span>
@@ -148,13 +165,17 @@ export function Header() {
         </div>
         <nav
           id="nv"
-          className={`${open ? "flex" : "hidden"} lg:flex absolute lg:static top-full lg:top-auto inset-x-0 border-b border-g/30 lg:border-0 max-h-[75svh] overflow-y-auto flex-col lg:flex-row gap-5 lg:gap-7 xl:gap-8 lg:items-center bg-iv lg:bg-transparent p-6 lg:p-0 text-sm font-semibold shadow-xl lg:shadow-none`}
+          className={`${
+            open
+              ? "visible opacity-100 translate-y-0"
+              : "invisible opacity-0 -translate-y-3 pointer-events-none"
+          } flex lg:visible lg:opacity-100 lg:translate-y-0 lg:pointer-events-auto transition-[opacity,transform,translate,visibility] duration-300 ease-out lg:transition-none absolute lg:static top-[calc(100%+0.5rem)] lg:top-auto inset-x-0 rounded-3xl lg:rounded-none border border-g/30 lg:border-0 max-h-[75svh] overflow-y-auto flex-col lg:flex-row gap-5 lg:gap-7 xl:gap-8 lg:items-center bg-iv lg:bg-transparent p-6 lg:p-0 text-sm font-semibold shadow-xl lg:shadow-none ${solid ? "" : "lg:text-white"}`}
           onClick={(e) => {
             if ((e.target as HTMLElement).closest("a")) setOpen(false);
           }}
         >
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="hover:text-m transition-colors">
+            <a key={l.href} href={l.href} className={`transition-colors ${solid ? "hover:text-m" : "hover:text-m lg:hover:text-g"}`}>
               {l.label}
             </a>
           ))}
@@ -169,4 +190,3 @@ export function Header() {
     </header>
   );
 }
-

@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import { Archivo, Source_Serif_4 } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -30,8 +31,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`scroll-smooth ${archivo.variable} ${sourceSerif.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${sourceSerif.variable}`}>
       <body className="bg-iv text-d font-sans antialiased overflow-x-hidden">
+        <SmoothScroll />
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
