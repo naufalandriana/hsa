@@ -11,15 +11,15 @@ export const translations = {
       cta: "Konsultasi",
       openMenu: "Buka menu",
       closeMenu: "Tutup menu",
-      tagline: "Your Logistics Partner",
+      tagline: "Mitra Logistik Anda",
     },
     hero: {
-      title: "Your Industrial Logistics Partner",
+      title: "Mitra Logistik Industri Anda",
       subtitle:
-        "Mitra logistik industri Anda. Kami menghubungkan kebutuhan pengiriman, kepabeanan, hingga distribusi dalam satu koordinasi.",
+        "Kami menghubungkan kebutuhan pengiriman, kepabeanan, pergudangan, hingga distribusi dalam satu koordinasi yang rapi.",
       ctaPrimary: "Konsultasikan kebutuhan Anda",
       ctaSecondary: "Lihat layanan",
-      imageAlt: "Container terminal, cargo ship, truck, and airplane",
+      imageAlt: "Terminal peti kemas, kapal kargo, truk, dan pesawat",
     },
     about: {
       heading: "Menghubungkan pabrik, menggerakkan bisnis lebih maju",
@@ -133,7 +133,7 @@ export const translations = {
       emailLabel: "Email",
     },
     footer: {
-      tagline: "Your Logistics Partner",
+      tagline: "Mitra Logistik Anda",
       description:
         "Solusi logistik terintegrasi untuk kebutuhan pengiriman, kepabeanan, pergudangan, dan distribusi industri.",
       navTitle: "Navigasi",
@@ -152,7 +152,7 @@ export const translations = {
       cta: "Consultation",
       openMenu: "Open menu",
       closeMenu: "Close menu",
-      tagline: "Freight & Logistics Partner",
+      tagline: "Your Logistics Partner",
     },
     hero: {
       title: "Your Industrial Logistics Partner",
@@ -274,7 +274,7 @@ export const translations = {
       emailLabel: "Email",
     },
     footer: {
-      tagline: "Freight & Logistics Partner",
+      tagline: "Your Logistics Partner",
       description:
         "Integrated logistics solutions for freight forwarding, customs, warehousing, and industrial distribution.",
       navTitle: "Navigation",

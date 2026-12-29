@@ -131,8 +131,8 @@ export function ConsultDialog() {
         company: "Company",
         companyPh: "Company name",
         phone: "Phone number",
-        phoneOpt: "(optional)",
-        phonePh: "+62...",
+        phonePh: "08xxxxxxxxxx",
+        phoneTitle: "Use numbers only, starting with 08",
         service: "Service",
         servicePh: "Select a service (optional)",
         need: "Shipping needs",
@@ -148,8 +148,8 @@ export function ConsultDialog() {
         company: "Perusahaan",
         companyPh: "Nama perusahaan",
         phone: "No. Telepon",
-        phoneOpt: "(opsional)",
         phonePh: "08xxxxxxxxxx",
+        phoneTitle: "Gunakan angka saja, diawali 08",
         service: "Layanan",
         servicePh: "Pilih layanan (opsional)",
         need: "Kebutuhan pengiriman",
@@ -191,8 +191,26 @@ export function ConsultDialog() {
             <input name="company" className="in font-normal" placeholder={copy.companyPh} />
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
-            <span>{copy.phone} <span className="font-normal text-d/50">{copy.phoneOpt}</span></span>
-            <input name="phone" type="tel" className="in font-normal" placeholder={copy.phonePh} />
+            {copy.phone}
+            <input
+              name="phone"
+              type="tel"
+              required
+              inputMode="numeric"
+              autoComplete="tel"
+              pattern="08[0-9]{8,13}"
+              minLength={10}
+              maxLength={15}
+              title={copy.phoneTitle}
+              className="in font-normal"
+              placeholder={copy.phonePh}
+              onInput={(e) => {
+                const input = e.currentTarget;
+                let v = input.value.replace(/\D/g, "");
+                if (v.startsWith("62")) v = "0" + v.slice(2);
+                input.value = v;
+              }}
+            />
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             {copy.service}

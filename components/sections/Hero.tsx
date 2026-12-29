@@ -1,31 +1,63 @@
 ﻿"use client";
 
+import DottedMap from "dotted-map";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useLang } from "@/components/LanguageProvider";
+
+// peta titik-titik, dibuat sekali saja
+const map = new DottedMap({ height: 60, grid: "diagonal" });
+const { width: MW, height: MH } = map.image;
+const mapSrc = `data:image/svg+xml;utf8,${encodeURIComponent(
+  map.getSVG({ radius: 0.24, color: "#F2C96B", backgroundColor: "transparent", shape: "circle" })
+)}`;
+
+// lat/lng -> posisi 0-1 di atas peta (pakai proyeksi yang sama dengan petanya)
+const pin = (lat: number, lng: number) => {
+  const p = map.getPin({ lat, lng })!;
+  return [p.x / MW, p.y / MH];
+};
+
+const jakarta = pin(-6.2, 106.8); // hub utama
+const shanghai = pin(31.2, 121.5);
+const tokyo = pin(35.7, 139.7);
+const sydney = pin(-33.9, 151.2);
+const mumbai = pin(19.1, 72.9);
+const dubai = pin(25.2, 55.3);
+const rotterdam = pin(51.9, 4.5);
+const durban = pin(-29.9, 31);
+const newYork = pin(40.7, -74);
+const santos = pin(-23.9, -46.3);
+const losAngeles = pin(34, -118.2);
+
+// [dari, ke, tingkat]
+const links: [number[], number[], number][] = [
+  [jakarta, shanghai, 0],
+  [jakarta, tokyo, 0],
+  [jakarta, sydney, 0],
+  [jakarta, mumbai, 0],
+  [jakarta, dubai, 0],
+  [dubai, rotterdam, 1],
+  [dubai, durban, 1],
+  [rotterdam, newYork, 2],
+  [rotterdam, santos, 2],
+  [newYork, losAngeles, 3],
+];
 
 function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: boolean) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // [mulaiX, mulaiY, lengkungX, lengkungY, akhirX, akhirY], skala 0-1 dari kiri atas
-  const hub = [0.5, 0.36];
-  // sisi kiri [dariX, dariY, keX, keY, tingkat], sisi kanan dicerminkan otomatis
-  const left = [
-    [...hub, 0.32, 0.29, 0],
-    [...hub, 0.36, 0.15, 0],
-    [0.32, 0.29, 0.14, 0.37, 1],
-    [0.32, 0.29, 0.17, 0.2, 1],
-    [0.36, 0.15, 0.22, 0.09, 1],
-    [0.17, 0.2, 0.05, 0.27, 2],
-  ];
-  const routes = [
-    ...left,
-    ...left.map(([x1, y1, x2, y2, n]) => [1 - x1, y1, 1 - x2, y2, n]),
-    [...hub, 0.5, 0.11, 0],
-  ].map(([x1, y1, x2, y2, depth]) => [x1, y1, (x1 + x2) / 2, Math.min(y1, y2) - 0.045, x2, y2, depth]);
+  const hub = jakarta;
+  // [mulaiX, mulaiY, lengkungX, lengkungY, akhirX, akhirY, tingkat]
+  const routes = links.map(([[x1, y1], [x2, y2], depth]) => [
+    x1, y1,
+    (x1 + x2) / 2, Math.min(y1, y2) - 0.04 - Math.abs(x2 - x1) * 0.25,
+    x2, y2, depth,
+  ]);
   const gold = "242,201,107";
   let w = 0, h = 0, raf = 0, visible = true;
+  let z = 1; // skala titik dan garis, mengecil di layar kecil
 
   const point = (r: number[], t: number) => {
     const u = 1 - t;
@@ -43,10 +75,10 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
   };
   const circle = (x: number, y: number, radius: number) => {
     ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.arc(x, y, radius * z, 0, Math.PI * 2);
   };
   const glow = (x: number, y: number, radius: number, alpha: number) => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius * z);
     g.addColorStop(0, `rgba(255,241,194,${alpha})`);
     g.addColorStop(1, `rgba(${gold},0)`);
     ctx.fillStyle = g;
@@ -59,21 +91,20 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
     if (!visible) return;
     ctx.clearRect(0, 0, w, h);
 
-
     // hub utama: gelombang dan cincin berputar
     const hx = hub[0] * w, hy = hub[1] * h;
-    glow(hx, hy, 42, 0.55);
+    glow(hx, hy, 32, 0.55);
     ctx.lineWidth = 1.2;
     for (let n = 0; n < 2; n++) {
       const k = (time / 2800 + n / 2) % 1;
       ctx.strokeStyle = `rgba(${gold},${0.6 * (1 - k)})`;
-      circle(hx, hy, 6 + k * 34);
+      circle(hx, hy, 5 + k * 26);
       ctx.stroke();
     }
     routes.forEach((r) => {
       // garis dasar tipis
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(${gold},0.5)`;
+      ctx.strokeStyle = `rgba(${gold},0.4)`;
       const a = point(r, 0), b = point(r, 1);
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
@@ -81,38 +112,37 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
       ctx.stroke();
 
       // komet: kepala 0..1.4 supaya ekornya sempat masuk ke tujuan
-      const head = ((((time / 4200 - r[6] / 1.4) % 1) + 1) % 1) * 1.4; // menyebar dari pusat
-      for (let s = 0; s < 40; s++) {
-        const from = head - 0.35 + (s / 40) * 0.35;
-        const to = from + 0.35 / 40;
+      const head = ((((time / 4200 - r[6] / 4) % 1) + 1) % 1) * 1.4; // menyebar dari pusat
+      // ekor mengikuti lengkungan
+      for (let s = 0; s < 30; s++) {
+        const from = head - 0.35 + (s / 30) * 0.35;
+        const to = from + 0.35 / 30;
         if (to <= 0 || from >= 1) continue;
-        const k = (s + 1) / 40;
-        ctx.lineWidth = 0.5 + k * 2;
+        const k = (s + 1) / 30;
+        ctx.lineWidth = (0.5 + k * 1.8) * z;
         ctx.strokeStyle = `rgba(${gold},${k * k})`;
         line(r, Math.max(from, 0), Math.min(to, 1));
       }
       if (head <= 1) {
         const p = point(r, head);
-        glow(p[0], p[1], 14, 0.9);
+        glow(p[0], p[1], 11, 0.9);
       }
 
-      // titik asal dan tujuan, tujuan berdenyut saat komet tiba
-      [b].forEach((n) => {
-        glow(n[0], n[1], 10, 0.4);
-        ctx.fillStyle = "#fff1c2";
-        circle(n[0], n[1], 3);
-        ctx.fill();
-        const k = (head - 1) / 0.4;
-        if (k >= 0) {
-          ctx.lineWidth = 1.5;
-          ctx.strokeStyle = `rgba(${gold},${1 - k})`;
-          circle(n[0], n[1], 4 + k * 22);
-          ctx.stroke();
-        }
-      });
+      // titik tujuan berdenyut saat komet tiba
+      glow(b[0], b[1], 8, 0.4);
+      ctx.fillStyle = "#fff1c2";
+      circle(b[0], b[1], 2.5);
+      ctx.fill();
+      const k = (head - 1) / 0.4;
+      if (k >= 0) {
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(${gold},${1 - k})`;
+        circle(b[0], b[1], 3 + k * 16);
+        ctx.stroke();
+      }
     });
     ctx.fillStyle = "#fff1c2";
-    circle(hx, hy, 5);
+    circle(hx, hy, 4.5);
     ctx.fill();
   };
 
@@ -120,6 +150,7 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
     const d = Math.min(window.devicePixelRatio, 2);
     w = canvas.clientWidth;
     h = canvas.clientHeight;
+    z = Math.min(1, Math.max(0.55, w / 900));
     canvas.width = w * d;
     canvas.height = h * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -178,12 +209,28 @@ export function Hero() {
         className="absolute inset-0 w-full h-full object-cover scale-105"
         sizes="100vw"
       />
-      <div className="absolute inset-0 bg-d/5" aria-hidden="true"></div>
-      <div className="absolute inset-0 bg-gradient-to-r from-d/90 via-d/60 to-transparent" aria-hidden="true"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-d via-d/80 to-transparent" aria-hidden="true"></div>
-      <div className="absolute right-0 top-0 h-56 w-56 md:h-80 md:w-80 opacity-70 [background-image:radial-gradient(#C9A04A_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:radial-gradient(at_top_right,black,transparent_70%)]" aria-hidden="true"></div>
+      <div className="absolute inset-0 bg-d/10" aria-hidden="true"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-d/60 via-d/25 to-transparent md:from-d/80 md:via-d/40" aria-hidden="true"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-d via-d/75 to-transparent" aria-hidden="true"></div>
+
       <div className="absolute left-0 bottom-0 h-56 w-56 md:h-80 md:w-80 opacity-70 [background-image:radial-gradient(#C9A04A_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:radial-gradient(at_bottom_left,black,transparent_70%)]" aria-hidden="true"></div>
-      <canvas key="routes-2d" id="c3" ref={canvasRef} className="absolute left-0 top-24 w-full h-[80%] pointer-events-none" aria-hidden="true"></canvas>
+
+      {/* peta + rute: satu kotak dengan rasio yang sama, jadi titiknya selalu pas */}
+      <div
+        className="absolute top-16 md:top-20 left-1/2 -translate-x-1/2 w-[88%] md:w-[80%] max-w-5xl pointer-events-none"
+        style={{ aspectRatio: `${MW} / ${MH}` }}
+        aria-hidden="true"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={mapSrc}
+          alt=""
+          draggable={false}
+          className="absolute inset-0 h-full w-full select-none opacity-60 md:opacity-35 drop-shadow-[0_0_2px_rgba(43,5,8,0.9)] [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]"
+        />
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      </div>
+
       <div className="relative wrap w-full pb-14 pt-32 [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
         <h1 className="h text-4xl sm:text-5xl md:text-7xl max-w-4xl">{t.hero.title}</h1>
         <div className="mt-6 grid md:grid-cols-2 gap-6 items-end border-t border-g/60 pt-6">

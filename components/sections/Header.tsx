@@ -38,9 +38,9 @@ function LangSwitch({
   lang: Lang;
   setLang: (lang: Lang) => void;
 }) {
-  const options: { code: Lang; label: string; Flag: typeof FlagID }[] = [
-    { code: "id", label: "ID", Flag: FlagID },
-    { code: "en", label: "EN", Flag: FlagGB },
+  const options: { code: Lang; label: string; Flag: typeof FlagID; flagClass: string }[] = [
+    { code: "id", label: "ID", Flag: FlagID, flagClass: "h-3 w-[18px] sm:h-3.5 sm:w-[21px]" },
+    { code: "en", label: "EN", Flag: FlagGB, flagClass: "h-3 w-6 sm:h-3.5 sm:w-7" },
   ];
 
   return (
@@ -48,7 +48,7 @@ function LangSwitch({
       className="inline-flex items-center gap-0.5 sm:gap-1 rounded-full border border-g/40 bg-white/70 p-0.5 sm:p-1 shrink-0"
       aria-label="Language"
     >
-      {options.map(({ code, label, Flag }) => {
+      {options.map(({ code, label, Flag, flagClass }) => {
         const active = lang === code;
         return (
           <button
@@ -63,7 +63,7 @@ function LangSwitch({
                 : "text-d/70 hover:text-m hover:bg-m/5"
             }`}
           >
-            <Flag className="h-3 w-4 sm:h-3.5 sm:w-5 rounded-[2px] ring-1 ring-black/10 shrink-0" />
+            <Flag className={`${flagClass} rounded-[2px] ring-1 ring-black/10 shrink-0 block`} />
             <span>{label}</span>
           </button>
         );
