@@ -68,6 +68,7 @@ export function Contact() {
             className="block w-full h-64 lg:h-auto lg:flex-1 lg:min-h-64 border-0"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen
+            loading="lazy"
             src={contact.mapEmbedUrl}
           />
           <div className="p-6">

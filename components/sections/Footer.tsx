@@ -19,7 +19,7 @@ export function Footer() {
       <div className="wrap py-10 md:py-16 grid grid-cols-[2fr_3fr] md:grid-cols-3 gap-x-5 gap-y-8 md:gap-10 items-start">
         <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-3">
-            <Image src="/images/logo.png" alt="Logo HSA" width={552} height={567} className="h-12 w-auto shrink-0" />
+            <Image src="/images/logo.png" alt="HSA Logistics logo" width={552} height={567} className="h-12 w-auto shrink-0" />
             <div>
               <p className="h text-lg">Helau Sukses Abadi</p>
               <p className="text-sm text-white/70">{t.footer.tagline}</p>
@@ -55,7 +55,7 @@ export function Footer() {
         </div>
         <div className="min-w-0">
           <p className="h text-sm uppercase tracking-[0.2em] text-g">{t.footer.navTitle}</p>
-          <nav className="mt-4 grid gap-2 text-sm">
+          <nav aria-label="Footer" className="mt-4 grid gap-2 text-sm">
             {links.map((l) => (
               <a key={l.href} href={l.href} className="text-white/80 hover:text-white transition">
                 {l.label}

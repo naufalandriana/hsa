@@ -125,7 +125,7 @@ export function Header() {
         <a href="#home" className="flex items-center gap-2 sm:gap-3 text-m min-w-0 flex-1">
           <Image
             src="/images/logo.png"
-            alt="Logo HSA"
+            alt="HSA Logistics logo"
             width={552}
             height={567}
             className="h-9 sm:h-11 w-auto shrink-0 object-contain"
@@ -165,6 +165,7 @@ export function Header() {
         </div>
         <nav
           id="nv"
+          aria-label="Primary"
           className={`${
             open
               ? "visible opacity-100 translate-y-0"

@@ -6,9 +6,28 @@ import { contact } from "@/data/contact";
 import { services } from "@/data/services";
 import { useLang } from "@/components/LanguageProvider";
 
+const countryCodes = [
+  { code: "+62", flag: "🇮🇩", label: "Indonesia" },
+  { code: "+65", flag: "🇸🇬", label: "Singapore" },
+  { code: "+60", flag: "🇲🇾", label: "Malaysia" },
+  { code: "+66", flag: "🇹🇭", label: "Thailand" },
+  { code: "+63", flag: "🇵🇭", label: "Philippines" },
+  { code: "+84", flag: "🇻🇳", label: "Vietnam" },
+  { code: "+81", flag: "🇯🇵", label: "Japan" },
+  { code: "+82", flag: "🇰🇷", label: "South Korea" },
+  { code: "+86", flag: "🇨🇳", label: "China" },
+  { code: "+91", flag: "🇮🇳", label: "India" },
+  { code: "+971", flag: "🇦🇪", label: "UAE" },
+  { code: "+966", flag: "🇸🇦", label: "Saudi Arabia" },
+  { code: "+61", flag: "🇦🇺", label: "Australia" },
+  { code: "+44", flag: "🇬🇧", label: "United Kingdom" },
+  { code: "+1", flag: "🇺🇸", label: "United States" },
+] as const;
+
 export function ConsultDialog() {
   const ref = useRef<HTMLDialogElement>(null);
   const [service, setService] = useState("");
+  const [countryCode, setCountryCode] = useState("+62");
   const { lang, t } = useLang();
 
   useEffect(() => {
@@ -50,7 +69,12 @@ export function ConsultDialog() {
     const get = (key: string) => String(data.get(key) || "").trim();
     const name = get("name");
     const company = get("company");
-    const phone = get("phone");
+    const country = get("countryCode") || "+62";
+    let phoneDigits = get("phone").replace(/\D/g, "");
+    const ccDigits = country.replace("+", "");
+    if (ccDigits && phoneDigits.startsWith(ccDigits)) phoneDigits = phoneDigits.slice(ccDigits.length);
+    phoneDigits = phoneDigits.replace(/^0+/, "");
+    const phone = phoneDigits ? `${country}${phoneDigits}` : "";
     const svc = get("service");
     const message = get("message");
     const en = lang === "en";
@@ -120,6 +144,7 @@ export function ConsultDialog() {
     ref.current?.close();
     form.reset();
     setService("");
+    setCountryCode("+62");
   };
 
   const copy = lang === "en"
@@ -131,8 +156,8 @@ export function ConsultDialog() {
         company: "Company",
         companyPh: "Company name",
         phone: "Phone number",
-        phonePh: "08xxxxxxxxxx",
-        phoneTitle: "Use numbers only, starting with 08",
+        phonePh: "81234567890",
+        phoneTitle: "Enter a valid phone number",
         service: "Service",
         servicePh: "Select a service (optional)",
         need: "Shipping needs",
@@ -148,8 +173,8 @@ export function ConsultDialog() {
         company: "Perusahaan",
         companyPh: "Nama perusahaan",
         phone: "No. Telepon",
-        phonePh: "08xxxxxxxxxx",
-        phoneTitle: "Gunakan angka saja, diawali 08",
+        phonePh: "81234567890",
+        phoneTitle: "Masukkan nomor telepon yang valid",
         service: "Layanan",
         servicePh: "Pilih layanan (opsional)",
         need: "Kebutuhan pengiriman",
@@ -192,25 +217,42 @@ export function ConsultDialog() {
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             {copy.phone}
-            <input
-              name="phone"
-              type="tel"
-              required
-              inputMode="numeric"
-              autoComplete="tel"
-              pattern="08[0-9]{8,13}"
-              minLength={10}
-              maxLength={15}
-              title={copy.phoneTitle}
-              className="in font-normal"
-              placeholder={copy.phonePh}
-              onInput={(e) => {
-                const input = e.currentTarget;
-                let v = input.value.replace(/\D/g, "");
-                if (v.startsWith("62")) v = "0" + v.slice(2);
-                input.value = v;
-              }}
-            />
+            <div className="flex gap-2">
+              <select
+                name="countryCode"
+                aria-label={lang === "en" ? "Country code" : "Kode negara"}
+                className="in font-normal !w-[112px] shrink-0 !px-2"
+                value={countryCode}
+                onChange={(e) => setCountryCode(e.target.value)}
+              >
+                {countryCodes.map((c) => (
+                  <option key={c.code + c.label} value={c.code}>
+                    {c.flag} {c.code}
+                  </option>
+                ))}
+              </select>
+              <input
+                name="phone"
+                type="tel"
+                required
+                inputMode="numeric"
+                autoComplete="tel-national"
+                pattern="[0-9]{6,15}"
+                minLength={6}
+                maxLength={15}
+                title={copy.phoneTitle}
+                className="in font-normal min-w-0"
+                placeholder={copy.phonePh}
+                onInput={(e) => {
+                  const input = e.currentTarget;
+                  let v = input.value.replace(/\D/g, "");
+                  const cc = countryCode.replace("+", "");
+                  if (cc && v.startsWith(cc)) v = v.slice(cc.length);
+                  v = v.replace(/^0+/, "");
+                  input.value = v;
+                }}
+              />
+            </div>
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             {copy.service}

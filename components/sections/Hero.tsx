@@ -236,7 +236,7 @@ export function Hero() {
         ref={imgRef}
         id="hero"
         src="/images/hero.webp"
-        alt="Terminal peti kemas, kapal kargo, truk, dan pesawat"
+        alt={t.hero.imageAlt}
         fill
         priority
         className="absolute inset-0 w-full h-full object-cover scale-105 will-change-transform"

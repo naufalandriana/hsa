@@ -26,7 +26,7 @@ export function Process() {
       const p = Math.max(0, Math.min(1, (start - stepsEl.getBoundingClientRect().top) / distance));
       Object.assign(track.style, wide ? { width: len + "px", height: "4px" } : { width: "4px", height: len + "px" });
       Object.assign(bar.style, wide ? { width: p * 100 + "%", height: "100%" } : { width: "100%", height: p * 100 + "%" });
-      items.forEach((l, i) => {
+      items.forEach((l) => {
         const pos = wide ? l.offsetLeft : l.offsetTop;
         l.classList.toggle("lit", p > 0 && p >= pos / (len || 1) - 0.01);
       });

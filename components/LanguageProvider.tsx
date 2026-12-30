@@ -17,6 +17,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem("lang");
     if (saved === "id" || saved === "en") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate stored language after mount to avoid SSR/client mismatch
       setLangState(saved);
       document.documentElement.lang = saved;
     } else {
