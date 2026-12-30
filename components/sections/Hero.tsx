@@ -229,8 +229,9 @@ export function Hero() {
   }, []);
 
   return (
+    // --hero-top = jarak konten dari atas di HP: Android 29svh, iPhone 34svh
     // HP: pakai lvh supaya About tidak mengintip saat address bar browser mengecil
-    <section id="home" ref={heroRef} className="relative min-h-[100lvh] md:min-h-[100svh] flex items-start md:items-end overflow-hidden bg-d text-white">
+    <section id="home" ref={heroRef} className="relative [--hero-top:29svh] supports-[-webkit-touch-callout:none]:[--hero-top:34svh] min-h-[100lvh] md:min-h-[100svh] flex items-start md:items-end overflow-hidden bg-d text-white">
       <Image
         ref={imgRef}
         id="hero"
@@ -253,8 +254,8 @@ export function Hero() {
         className="absolute top-[var(--map-top)] md:top-20 left-1/2 -translate-x-1/2 w-[88%] md:w-[80%] max-w-5xl pointer-events-none will-change-transform"
         style={{
           aspectRatio: `${MW} / ${MH}`,
-          // HP: titik Jakarta pas di baris pertama judul (29svh = pt teks, 19px = setengah baris, 88vw = lebar peta)
-          "--map-top": `calc(29svh + 19px - ${(88 * MH * jakarta[1]) / MW}vw)`,
+          // HP: titik Jakarta pas di baris pertama judul (--hero-top = pt teks, 19px = setengah baris, 88vw = lebar peta)
+          "--map-top": `calc(var(--hero-top) + 19px - ${(88 * MH * jakarta[1]) / MW}vw)`,
         } as CSSProperties}
         aria-hidden="true"
       >
@@ -269,7 +270,7 @@ export function Hero() {
       </div>
 
       {/* judul, subjudul, tombol */}
-      <div ref={textRef} className="relative wrap w-full pb-10 pt-[29svh] md:pb-14 md:pt-32 will-change-[transform,opacity] [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
+      <div ref={textRef} className="relative wrap w-full pb-10 pt-[var(--hero-top)] md:pb-14 md:pt-32 will-change-[transform,opacity] [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
         <h1 className="h text-4xl sm:text-5xl md:text-7xl max-w-4xl">{t.hero.title}</h1>
         <div className="mt-[calc(1.75rem-2svh)] grid md:grid-cols-2 gap-7 items-end border-t border-g/60 pt-7 md:mt-6 md:gap-6 md:pt-6">
           <p className="text-lg text-white max-w-lg">{t.hero.subtitle}</p>
