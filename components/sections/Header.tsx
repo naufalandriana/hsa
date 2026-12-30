@@ -64,7 +64,7 @@ function LangSwitch({
             }`}
           >
             <Flag className={`${flagClass} rounded-[2px] ring-1 ring-black/10 shrink-0 block`} />
-            <span>{label}</span>
+            <span className="hidden sm:inline">{label}</span>
           </button>
         );
       })}
@@ -128,14 +128,14 @@ export function Header() {
             alt="Logo HSA"
             width={552}
             height={567}
-            className="h-10 sm:h-11 w-auto shrink-0 object-contain"
+            className="h-9 sm:h-11 w-auto shrink-0 object-contain"
             priority
           />
           <span className="min-w-0 block">
-            <span className={`h block text-[13px] min-[400px]:text-[15px] sm:text-base md:text-lg leading-tight transition-colors ${solid ? "text-m" : "text-white"}`}>
+            <span className={`h block whitespace-nowrap text-[length:min(15px,calc((100vw-225px)/10.6))] sm:text-base md:text-lg leading-tight transition-colors ${solid ? "text-m" : "text-white"}`}>
               Helau Sukses Abadi
             </span>
-            <span className={`hidden min-[400px]:block text-[9px] sm:text-[10px] md:text-[11px] font-semibold tracking-[0.14em] sm:tracking-[0.18em] uppercase leading-tight mt-0.5 truncate transition-colors ${solid ? "text-d/60" : "text-white/75"}`}>
+            <span className={`hidden min-[360px]:block text-[length:min(9px,calc((100vw-225px)/18))] sm:text-[10px] md:text-[11px] font-semibold tracking-[0.1em] sm:tracking-[0.18em] uppercase leading-tight mt-0.5 truncate transition-colors ${solid ? "text-d/60" : "text-white/75"}`}>
               {t.nav.tagline}
             </span>
           </span>

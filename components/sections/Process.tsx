@@ -19,14 +19,11 @@ export function Process() {
       const last = items[items.length - 1];
       const wide = window.innerWidth >= 1024;
       const len = wide ? last.offsetLeft : last.offsetTop;
-      const p = Math.max(
-        0,
-        Math.min(
-          1,
-          (window.innerHeight * 0.75 - stepsEl.getBoundingClientRect().top) /
-            (wide ? window.innerHeight * 0.45 : len || 1),
-        ),
-      );
+      // garis mulai jalan pas daftar step nyampe titik ini di layar
+      // (0.5 = tengah layar; kecilin biar mulainya makin telat)
+      const start = window.innerHeight * (wide ? 0.6 : 0.5);
+      const distance = wide ? window.innerHeight * 0.35 : len || 1;
+      const p = Math.max(0, Math.min(1, (start - stepsEl.getBoundingClientRect().top) / distance));
       Object.assign(track.style, wide ? { width: len + "px", height: "4px" } : { width: "4px", height: len + "px" });
       Object.assign(bar.style, wide ? { width: p * 100 + "%", height: "100%" } : { width: "100%", height: p * 100 + "%" });
       items.forEach((l, i) => {

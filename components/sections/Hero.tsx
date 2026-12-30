@@ -263,9 +263,9 @@ export function Hero() {
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       </div>
 
-      <div ref={textRef} className="relative wrap w-full pb-10 pt-[29svh] md:pb-14 md:pt-32 [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
+      <div ref={textRef} className="relative wrap w-full pb-10 pt-[25svh] md:pb-14 md:pt-32 [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
         <h1 ref={titleRef} className="h text-4xl sm:text-5xl md:text-7xl max-w-4xl">{t.hero.title}</h1>
-        <div className="mt-6 grid md:grid-cols-2 gap-6 items-end border-t border-g/60 pt-6">
+        <div className="mt-7 grid md:grid-cols-2 gap-7 items-end border-t border-g/60 pt-7 md:mt-6 md:gap-6 md:pt-6">
           <p className="text-lg text-white max-w-lg">{t.hero.subtitle}</p>
           <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:justify-end">
             <a className="btn bg-g text-d justify-center text-center max-md:!px-2 max-md:text-sm" href="#contact">{t.hero.ctaPrimary}</a>
