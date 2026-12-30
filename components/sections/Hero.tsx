@@ -2,7 +2,7 @@
 
 import DottedMap from "dotted-map";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useLang } from "@/components/LanguageProvider";
 
 // peta titik-titik, dibuat sekali saja
@@ -56,8 +56,19 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
     x2, y2, depth,
   ]);
   const gold = "242,201,107";
-  let w = 0, h = 0, raf = 0, visible = true;
+  let w = 0, h = 0, raf = 0, visible = true, last = 0;
   let z = 1; // skala titik dan garis, mengecil di layar kecil
+  let small = false; // HP: gambar lebih ringan
+
+  // cahaya digambar sekali, lalu tinggal ditempel (jauh lebih ringan)
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 64;
+  const sctx = sprite.getContext("2d")!;
+  const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255,241,194,1)");
+  grad.addColorStop(1, `rgba(${gold},0)`);
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, 64, 64);
 
   const point = (r: number[], t: number) => {
     const u = 1 - t;
@@ -78,17 +89,17 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
     ctx.arc(x, y, radius * z, 0, Math.PI * 2);
   };
   const glow = (x: number, y: number, radius: number, alpha: number) => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, radius * z);
-    g.addColorStop(0, `rgba(255,241,194,${alpha})`);
-    g.addColorStop(1, `rgba(${gold},0)`);
-    ctx.fillStyle = g;
-    circle(x, y, radius);
-    ctx.fill();
+    const s = radius * z;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(sprite, x - s, y - s, s * 2, s * 2);
+    ctx.globalAlpha = 1;
   };
 
   const loop = (time = 0) => {
     if (!still) raf = requestAnimationFrame(loop);
     if (!visible) return;
+    if (!still && small && time - last < 32) return; // HP: cukup 30fps
+    last = time;
     ctx.clearRect(0, 0, w, h);
 
     // hub utama: gelombang dan cincin berputar
@@ -101,6 +112,7 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
       circle(hx, hy, 5 + k * 26);
       ctx.stroke();
     }
+    const steps = small ? 14 : 30;
     routes.forEach((r) => {
       // garis dasar tipis
       ctx.lineWidth = 1;
@@ -114,11 +126,11 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
       // komet: kepala 0..1.4 supaya ekornya sempat masuk ke tujuan
       const head = ((((time / 4200 - r[6] / 4) % 1) + 1) % 1) * 1.4; // menyebar dari pusat
       // ekor mengikuti lengkungan
-      for (let s = 0; s < 30; s++) {
-        const from = head - 0.35 + (s / 30) * 0.35;
-        const to = from + 0.35 / 30;
+      for (let s = 0; s < steps; s++) {
+        const from = head - 0.35 + (s / steps) * 0.35;
+        const to = from + 0.35 / steps;
         if (to <= 0 || from >= 1) continue;
-        const k = (s + 1) / 30;
+        const k = (s + 1) / steps;
         ctx.lineWidth = (0.5 + k * 1.8) * z;
         ctx.strokeStyle = `rgba(${gold},${k * k})`;
         line(r, Math.max(from, 0), Math.min(to, 1));
@@ -147,7 +159,8 @@ function drawRoutes(canvas: HTMLCanvasElement, section: HTMLElement, still: bool
   };
 
   const resize = () => {
-    const d = Math.min(window.devicePixelRatio, 2);
+    small = window.innerWidth < 768;
+    const d = Math.min(window.devicePixelRatio, small ? 1.5 : 2);
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     z = Math.min(1, Math.max(0.55, w / 900));
@@ -176,48 +189,35 @@ export function Hero() {
   const imgRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
 
-  // HP: titik Jakarta disejajarkan dengan baris pertama judul
+  // parallax saat scroll, maksimal sekali per frame
   useEffect(() => {
-    const section = heroRef.current, box = mapRef.current, title = titleRef.current;
-    if (!section || !box || !title) return;
-    const place = () => {
-      if (window.innerWidth >= 768) {
-        box.style.top = "";
-        return;
-      }
-      const titleTop = (textRef.current?.offsetTop ?? 0) + title.offsetTop;
-      const line = parseFloat(getComputedStyle(title).lineHeight) || 44;
-      box.style.top = `${titleTop + line / 2 - box.offsetHeight * jakarta[1]}px`;
-    };
-    const ro = new ResizeObserver(place);
-    ro.observe(section);
-    ro.observe(title);
-    place();
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const img = imgRef.current;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (still || y > window.innerHeight) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const height = heroRef.current?.offsetHeight ?? window.innerHeight;
+      const y = Math.min(window.scrollY, height);
       const mobile = window.innerWidth < 768;
       // makin besar angkanya, makin "ketinggalan" lapisannya (kesan makin jauh)
-      if (img) img.style.transform = `translateY(${y * (mobile ? 0.3 : 0.4)}px) scale(1.05)`;
-      const map = mapRef.current, text = textRef.current;
-      if (map) map.style.transform = `translateY(${y * (mobile ? 0.15 : 0.25)}px)`;
+      const img = imgRef.current, map = mapRef.current, text = textRef.current;
+      if (img) img.style.transform = `translate3d(0, ${y * (mobile ? 0.3 : 0.4)}px, 0) scale(1.05)`;
+      if (map) map.style.transform = `translate3d(0, ${y * (mobile ? 0.15 : 0.25)}px, 0)`;
       if (text) {
-        text.style.transform = `translateY(${y * (mobile ? 0.06 : 0.12)}px)`;
-        text.style.opacity = String(Math.max(0, 1 - y / (window.innerHeight * (mobile ? 0.75 : 0.85))));
+        text.style.transform = `translate3d(0, ${y * (mobile ? 0.06 : 0.12)}px, 0)`;
+        text.style.opacity = String(Math.max(0, 1 - y / (height * (mobile ? 0.75 : 0.85))));
       }
     };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    update();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
@@ -229,7 +229,8 @@ export function Hero() {
   }, []);
 
   return (
-    <section id="home" ref={heroRef} className="relative min-h-[82svh] md:min-h-[100svh] flex items-start md:items-end overflow-hidden bg-d text-white">
+    // HP: tinggi hero 90% layar, ubah angkanya kalau mau lebih pendek/panjang
+    <section id="home" ref={heroRef} className="relative min-h-[90svh] md:min-h-[100svh] flex items-start md:items-end overflow-hidden bg-d text-white">
       <Image
         ref={imgRef}
         id="hero"
@@ -237,7 +238,7 @@ export function Hero() {
         alt="Terminal peti kemas, kapal kargo, truk, dan pesawat"
         fill
         priority
-        className="absolute inset-0 w-full h-full object-cover scale-105"
+        className="absolute inset-0 w-full h-full object-cover scale-105 will-change-transform"
         sizes="100vw"
       />
       <div className="absolute inset-0 bg-d/10" aria-hidden="true"></div>
@@ -249,8 +250,12 @@ export function Hero() {
       {/* peta + rute: satu kotak dengan rasio yang sama, jadi titiknya selalu pas */}
       <div
         ref={mapRef}
-        className="absolute top-44 md:top-20 left-1/2 -translate-x-1/2 w-[88%] md:w-[80%] max-w-5xl pointer-events-none"
-        style={{ aspectRatio: `${MW} / ${MH}` }}
+        className="absolute top-[var(--map-top)] md:top-20 left-1/2 -translate-x-1/2 w-[88%] md:w-[80%] max-w-5xl pointer-events-none will-change-transform"
+        style={{
+          aspectRatio: `${MW} / ${MH}`,
+          // HP: titik Jakarta pas di baris pertama judul (25svh = pt teks, 19px = setengah baris, 88vw = lebar peta)
+          "--map-top": `calc(25svh + 19px - ${(88 * MH * jakarta[1]) / MW}vw)`,
+        } as CSSProperties}
         aria-hidden="true"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -258,18 +263,19 @@ export function Hero() {
           src={mapSrc}
           alt=""
           draggable={false}
-          className="absolute inset-0 h-full w-full select-none opacity-60 md:opacity-35 drop-shadow-[0_0_2px_rgba(43,5,8,0.9)] [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]"
+          className="absolute inset-0 h-full w-full select-none opacity-60 md:opacity-35 md:drop-shadow-[0_0_2px_rgba(43,5,8,0.9)] [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]"
         />
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       </div>
 
-      <div ref={textRef} className="relative wrap w-full pb-10 pt-[25svh] md:pb-14 md:pt-32 [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
-        <h1 ref={titleRef} className="h text-4xl sm:text-5xl md:text-7xl max-w-4xl">{t.hero.title}</h1>
+      {/* judul, subjudul, tombol */}
+      <div ref={textRef} className="relative wrap w-full pb-10 pt-[25svh] md:pb-14 md:pt-32 will-change-[transform,opacity] [text-shadow:0_2px_16px_rgba(43,5,8,0.8)]">
+        <h1 className="h text-4xl sm:text-5xl md:text-7xl max-w-4xl">{t.hero.title}</h1>
         <div className="mt-7 grid md:grid-cols-2 gap-7 items-end border-t border-g/60 pt-7 md:mt-6 md:gap-6 md:pt-6">
           <p className="text-lg text-white max-w-lg">{t.hero.subtitle}</p>
-          <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:justify-end">
-            <a className="btn bg-g text-d justify-center text-center max-md:!px-2 max-md:text-sm" href="#contact">{t.hero.ctaPrimary}</a>
-            <a className="btn border border-white/60 justify-center text-center max-md:!px-2 max-md:text-sm" href="#services">{t.hero.ctaSecondary}</a>
+          <div className="flex gap-2 md:gap-3 md:flex-wrap md:justify-end">
+            <a className="btn bg-g text-d !inline-flex items-center justify-center text-center whitespace-nowrap [text-shadow:none] max-md:flex-auto max-md:min-h-11 max-md:!px-3 max-md:text-xs" href="#contact">{t.hero.ctaPrimary}</a>
+            <a className="btn border border-white/60 !inline-flex items-center justify-center text-center whitespace-nowrap max-md:flex-auto max-md:min-h-11 max-md:!px-3 max-md:text-xs" href="#services">{t.hero.ctaSecondary}</a>
           </div>
         </div>
       </div>
